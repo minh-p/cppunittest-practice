@@ -1,6 +1,97 @@
 #+title: Readme
+#+AUTHOR: Ben Saks, Vu Huy Minh Pham (minh-p)
 
 This repository follows this video:
 https://www.youtube.com/watch?v=_OHE33s7EKw
 
 Below are notes from this video.
+* Problems Encountered When Unit Testing
+** Some Projects Don't Have It
+From my personal experience for example, in game development, high level mechanics and features often do not need unittesting. Rendering a sprite a specific way using a scripting language (e.g. Love2D Lua, Roblox Luau) is analogous to rendering CSS and eyeing it (boring frontend work). I only really had the opportunity to have some test coverage if it's math.
+** It's Complicated
+Unit testing is nuanced: it's not a one click and done deal. No professional developers would tell AI \to look at this code, this is what it's supposed to do. Write tests for this. First of all, you're  fraud. Anyways, you have to ensure several things:
+
+1. Correctness
+2. Readable - without documentation
+3. Complete - have enough coverage (branch, loop)
+4. Demonstrative - (really confusing isn't this the same as readability?) \to have to show users how to use the unit's API.
+5. Resilient - maintainable, useful over time
+6. Handle dependencies between the tests (when your test needs something lese to work)
+7. Time constraint (you need to ship eventually...)
+8. Testing into the build process?
+9. Is code coverage known?
+10. Knowledge of specific testing library: Boost Test Lib, CPPUnit, Google Test...
+* Test Driven Development
+Simply: write the test first, write enough code so the test compile, and make the test run. Add more actual code until the test passes. As you consider more edge cases, add more to the test and change your actual code.
+
+\to Only manageable if tests were driven first! What if a project doesn't have that in mind! TDD is *not* the only way to write tests.
+* Short Program Overview
+Decl - translates C++ declaration from standard input and write English-language translation to standard output.
+
+| Input             | Output                                              |
+|-------------------+-----------------------------------------------------|
+| int *p;           | p is ...\npointer to ...\n int                      |
+| long double x[n]; | x is ...\narray with N elements of ...\nlong double |
+|-------------------+-----------------------------------------------------|
+Decl reads iput a character at a time, discarding whitespace and groups remaining characters into tokens.
+
+#+BEGIN_SRC
+// Example
+int *p; -> int, *, p, ;
+#+END_SRC
+
+1. Each *token* object represents a single input token.
+2. A *scanner* object transforms a stream of characters into stream of tokens
+3. A *parser* object analyzes sequences of tokens: identifies each sequence of tokens that forms a valid declaration and translates each declaration into English.
+
+scanner.cpp and decl.cpp
+
+scanner.cpp contains the *token* and *scanner* classes.
+decl.cpp contains the *parser* and *main* function.
+
+Scanner: Given text, it will generate tokens
+| Text           | Category     |
+|----------------+--------------|
+| int            | type_keyword |
+| *              | star         |
+| ;              | semicolon    |
+| [empty string] | no_more      |
+
+no_more = we've reached the end of the input.
+
+The initial code excerpts provided is not enough for its program. (It's only an hour presentation after all)
+[[file:scanner.cpp]]
+[[file:decl.cpp]]
+* Writing our first test
+Beginning from scratch, we should always begin with the simplest element. We must add an automated unit test to decl with as few changes as possible. (very Agile btw if you didn't know)
+** What's our simplest element/thing to test?
+The answer is code with the fewest dependencies.
+Here's the dependency list:
+
+- parser depends on scanner and token
+- scanner and token depends only on each other.
+  - scanner's public functions return tokens
+  - token's constructors are only accessible to scanner.
+    
+We are going to test that decl knows that it has reached the end of input when the scanner indicates that there are no more tokens. If there are no inputs at all, the first token should be *no_more* token.
+** Writing the Simplest Test
+*** Pseudo
+1. Set up an empty input stream
+2. Create a scanner with input stream
+3. Read a token from scanner
+4. Verify that the token is token::no_more.
+*** How and Where to Write?
+You want it to be in a separate main function. aka. like a different program
+[[file:main_test.cpp]]
+*** Guidelines
+Test should correct:
+1. Test should be able to expect pass
+2. Test should be able to expect failure
+Always default to the most obvious change when transitioning to "falsifying" the test.
+
+Your series of tests should use functions or lambdas. In effect, generalizing the test so you can expect more.
+** Last Half of Video
+Using the test library Google Test.
+
+
+
