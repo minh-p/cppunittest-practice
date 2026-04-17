@@ -1,0 +1,6 @@
+#+title: Readme
+
+This repository follows this video:
+https://www.youtube.com/watch?v=_OHE33s7EKw
+
+Below are notes from this video.
